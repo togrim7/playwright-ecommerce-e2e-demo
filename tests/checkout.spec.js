@@ -1,26 +1,23 @@
-const { test, expect } = require('@playwright/test');
-const { LoginPage } = require('../pages/LoginPage');
-const { InventoryPage } = require('../pages/InventoryPage');
-const { CheckoutPage } = require('../pages/CheckoutPage');
+const { test, expect } = require('../fixtures/baseTest');
+const users = require('../test-data/users.json');
+const checkoutData = require('../test-data/checkoutData.json');
 
 test.describe('E2E Checkout Tests', () => {
-  let loginPage;
-  let inventoryPage;
-  let checkoutPage;
-
-  test.beforeEach(async ({ page }) => {
-    loginPage = new LoginPage(page);
-    inventoryPage = new InventoryPage(page);
-    checkoutPage = new CheckoutPage(page);
+  test.beforeEach(async ({ loginPage, inventoryPage, checkoutPage }) => {
     await loginPage.goto();
-    await loginPage.login('standard_user', 'secret_sauce');
-    await inventoryPage.addItemToCartByName('Sauce Labs Backpack');
+    await loginPage.login(users.validUser.username, users.validUser.password);
+    await inventoryPage.addItemToCartByName(checkoutData.products.backpack);
     await inventoryPage.goToCart();
     await checkoutPage.startCheckout();
   });
 
-  test('should complete checkout successfully end-to-end', async ({ page }) => {
-    await checkoutPage.fillCustomerInfo('Marko', 'Jankovic', '11000');
+  test('should complete checkout successfully end-to-end', async ({
+    page,
+    checkoutPage,
+  }) => {
+    const { firstName, lastName, postalCode } = checkoutData.validCustomer;
+
+    await checkoutPage.fillCustomerInfo(firstName, lastName, postalCode);
     await expect(page).toHaveURL(/checkout-step-two\.html/);
 
     await checkoutPage.finishOrder();
@@ -30,12 +27,16 @@ test.describe('E2E Checkout Tests', () => {
     );
   });
 
-  test('should show error when required checkout fields are empty', async () => {
-    await checkoutPage.fillCustomerInfo('', 'Jankovic', '11000');
+  for (const testCase of checkoutData.missingFieldCases) {
+    test(`should show error when ${testCase.scenario}`, async ({ checkoutPage }) => {
+      await checkoutPage.fillCustomerInfo(
+        testCase.firstName,
+        testCase.lastName,
+        testCase.postalCode
+      );
 
-    await expect(checkoutPage.errorMessage).toBeVisible();
-    await expect(checkoutPage.errorMessage).toContainText(
-      'Error: First Name is required'
-    );
-  });
+      await expect(checkoutPage.errorMessage).toBeVisible();
+      await expect(checkoutPage.errorMessage).toContainText(testCase.expectedError);
+    });
+  }
 });

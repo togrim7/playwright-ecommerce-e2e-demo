@@ -1,0 +1,34 @@
+{
+  "validCustomer": {
+    "firstName": "Marko",
+    "lastName": "Jankovic",
+    "postalCode": "11000"
+  },
+  "products": {
+    "backpack": "Sauce Labs Backpack",
+    "bikeLight": "Sauce Labs Bike Light"
+  },
+  "missingFieldCases": [
+    {
+      "scenario": "missing first name",
+      "firstName": "",
+      "lastName": "Jankovic",
+      "postalCode": "11000",
+      "expectedError": "Error: First Name is required"
+    },
+    {
+      "scenario": "missing last name",
+      "firstName": "Marko",
+      "lastName": "",
+      "postalCode": "11000",
+      "expectedError": "Error: Last Name is required"
+    },
+    {
+      "scenario": "missing postal code",
+      "firstName": "Marko",
+      "lastName": "Jankovic",
+      "postalCode": "",
+      "expectedError": "Error: Postal Code is required"
+    }
+  ]
+}
